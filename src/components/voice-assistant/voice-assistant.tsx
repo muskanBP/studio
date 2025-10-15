@@ -21,15 +21,15 @@ export default function VoiceAssistant() {
     }
 
     try {
-      // In a real app, you would get this data from state
-      const mockInput = {
-        soilMoisture: 35,
-        rainForecastInDays: 10,
+      // In a real app, you would get this data from state or sensors.
+      const dynamicInput = {
+        soilMoisture: Math.floor(Math.random() * 60) + 20, // Random moisture between 20-80%
+        rainForecastInDays: Math.floor(Math.random() * 50), // Random rain between 0-50mm
         cropType: 'wheat',
         growthStage: 'vegetative',
-        previousIrrigationPattern: 'Last irrigated 3 days ago via flood irrigation',
+        previousIrrigationPattern: `Last irrigated ${Math.floor(Math.random() * 5) + 1} days ago`,
       };
-      const response = await getVoiceAssistedIrrigationRecommendation(mockInput);
+      const response = await getVoiceAssistedIrrigationRecommendation(dynamicInput);
       
       const newAudio = new Audio(response.recommendation);
       newAudio.onplay = () => setIsPlaying(true);

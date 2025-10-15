@@ -1,17 +1,18 @@
 'use client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Sun, Cloud, CloudRain, Zap } from 'lucide-react';
+import { Sun, Cloud, CloudRain, Zap, CloudDrizzle } from 'lucide-react';
 
 const weatherData = {
   current: {
     temp: 32,
     condition: 'Sunny',
-    icon: <Sun className="w-10 h-10 text-yellow-500" />,
+    icon: <Sun className="w-10 h-10 text-secondary" />,
   },
   forecast: [
-    { day: 'Mon', temp: 34, icon: <Sun className="w-6 h-6 text-yellow-500" /> },
+    { day: 'Mon', temp: 34, icon: <Sun className="w-6 h-6 text-secondary" /> },
     { day: 'Tue', temp: 31, icon: <Cloud className="w-6 h-6 text-gray-400" /> },
     { day: 'Wed', temp: 28, icon: <CloudRain className="w-6 h-6 text-blue-400" /> },
+    { day: 'Thu', temp: 29, icon: <CloudDrizzle className="w-6 h-6 text-blue-300" /> },
   ],
 };
 
@@ -19,7 +20,7 @@ export function WeatherCard() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Weather Summary</CardTitle>
+        <CardTitle className="font-headline">Weather Forecast</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">

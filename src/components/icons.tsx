@@ -4,9 +4,11 @@ import * as React from 'react';
 export const Logo = (props: LucideProps) => (
   <div className="flex items-center gap-2" {...props}>
     <div className="relative">
-      <Leaf className="w-6 h-6 text-primary" />
-      <Sprout className="w-4 h-4 absolute -bottom-1 -right-1 text-accent" />
+      <Leaf className="w-8 h-8 text-primary" />
+      <Sprout className="w-5 h-5 absolute -bottom-1 -right-1 text-secondary" />
     </div>
-    <span className="text-lg font-bold text-primary">Smart Irrigation Advisor</span>
+    <span className="text-xl font-bold font-headline text-primary">
+      Smart Irrigation Advisor
+    </span>
   </div>
 );

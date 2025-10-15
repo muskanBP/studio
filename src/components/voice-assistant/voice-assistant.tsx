@@ -70,16 +70,16 @@ export default function VoiceAssistant() {
       variant="secondary"
       size="icon"
       onClick={audio ? togglePlayback : handleVoiceCommand}
-      className="fixed bottom-4 right-20 h-14 w-14 rounded-full shadow-lg bg-accent hover:bg-accent/90"
+      className="fixed bottom-4 right-4 h-16 w-16 rounded-full shadow-lg bg-secondary hover:bg-secondary/90"
     >
       {isLoading ? (
-        <Loader2 className="h-7 w-7 animate-spin text-accent-foreground" />
+        <Loader2 className="h-8 w-8 animate-spin text-secondary-foreground" />
       ) : isPlaying ? (
-        <Pause className="h-7 w-7 text-accent-foreground" />
+        <Pause className="h-8 w-8 text-secondary-foreground" />
       ) : audio ? (
-        <Play className="h-7 w-7 text-accent-foreground" />
+        <Play className="h-8 w-8 text-secondary-foreground" />
       ) : (
-        <Mic className="h-7 w-7 text-accent-foreground" />
+        <Mic className="h-8 w-8 text-secondary-foreground" />
       )}
       <span className="sr-only">Voice Assistant</span>
     </Button>

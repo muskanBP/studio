@@ -18,9 +18,10 @@ import { sendDailyIrrigationNotification } from '@/ai/flows/daily-irrigation-not
 import type { SendDailyIrrigationNotificationOutput } from '@/ai/flows/daily-irrigation-notifications';
 import { Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Slider } from '../ui/slider';
 
 const formSchema = z.object({
-  soilMoisture: z.coerce.number().min(0).max(100, 'Must be between 0 and 100'),
+  soilMoisture: z.array(z.number()).min(1).max(1),
   rainForecast: z.coerce.number().min(0).max(100, 'Must be between 0 and 100'),
   cropType: z.string().min(1, 'Crop type is required'),
   growthStage: z.string().min(1, 'Growth stage is required'),
@@ -40,7 +41,7 @@ export function ControlPanel({ setRecommendation, setIsLoading }: ControlPanelPr
   const form = useForm<ControlPanelFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      soilMoisture: 35,
+      soilMoisture: [35],
       rainForecast: 10,
       cropType: 'wheat',
       growthStage: 'vegetative',
@@ -54,7 +55,10 @@ export function ControlPanel({ setRecommendation, setIsLoading }: ControlPanelPr
     setIsLoading(true);
     setRecommendation(null);
     try {
-      const result = await sendDailyIrrigationNotification(values);
+      const result = await sendDailyIrrigationNotification({
+        ...values,
+        soilMoisture: values.soilMoisture[0],
+      });
       setRecommendation(result);
     } catch (error) {
       console.error(error);
@@ -67,32 +71,25 @@ export function ControlPanel({ setRecommendation, setIsLoading }: ControlPanelPr
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Control Panel</CardTitle>
+        <CardTitle className="font-headline">Data Input</CardTitle>
       </CardHeader>
       <CardContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+             <FormField
               control={form.control}
               name="soilMoisture"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Soil Moisture (%)</FormLabel>
+                  <FormLabel>Soil Moisture: {field.value?.[0]}%</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 35" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="rainForecast"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rain Forecast (3 days, %)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g., 10" {...field} />
+                    <Slider
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -144,22 +141,12 @@ export function ControlPanel({ setRecommendation, setIsLoading }: ControlPanelPr
                 </FormItem>
               )}
             />
-             <FormField
-              control={form.control}
-              name="previousIrrigation"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Previous Irrigation Date</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+            <Button type="submit" className="w-full btn-gradient text-white font-bold" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                'Generate AI Suggestion'
               )}
-            />
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Get Advice
             </Button>
           </form>
         </Form>

@@ -8,7 +8,7 @@ import { IrrigationHistoryTable } from './irrigation-history-table';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Sprout } from 'lucide-react';
 
-export default function PageClient() {
+export default function DashboardPage() {
   const [recommendation, setRecommendation] = useState<SendDailyIrrigationNotificationOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -15,7 +15,7 @@ const waterUsageData = [
 ];
 
 const chartConfig = {
-  water: {
+  'Water (Liters)': {
     label: 'Water (Liters)',
     color: 'hsl(var(--chart-1))',
   },
@@ -67,7 +67,7 @@ export default function AnalyticsPage() {
                   content={<ChartTooltipContent indicator="dot" />}
                 />
                 <ChartLegend content={<ChartLegendContent />} />
-                <Bar dataKey="Water (Liters)" fill="var(--color-water)" radius={4} />
+                <Bar dataKey="Water (Liters)" fill="var(--color-Water (Liters))" radius={4} />
               </BarChart>
             </ResponsiveContainer>
           </ChartContainer>

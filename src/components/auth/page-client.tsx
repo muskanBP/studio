@@ -26,6 +26,14 @@ export default function AuthPage() {
   };
   
   const handleSignup = () => {
+    if (signupPassword.length < 6) {
+      toast({
+        variant: 'destructive',
+        title: 'Weak Password',
+        description: 'Your password must be at least 6 characters long.',
+      });
+      return;
+    }
     initiateEmailSignUp(auth, signupEmail, signupPassword);
      toast({ title: "Creating account...", description: "Welcome to the app!" });
   };

@@ -1,0 +1,87 @@
+'use client';
+
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Mic, Loader2, Play, Pause } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { getVoiceAssistedIrrigationRecommendation } from '@/ai/flows/voice-assisted-irrigation-recommendations';
+
+export default function VoiceAssistant() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [audio, setAudio] = useState<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const { toast } = useToast();
+
+  const handleVoiceCommand = async () => {
+    setIsLoading(true);
+    if(audio) {
+      audio.pause();
+      setAudio(null);
+      setIsPlaying(false);
+    }
+
+    try {
+      // In a real app, you would get this data from state
+      const mockInput = {
+        soilMoisture: 35,
+        rainForecastInDays: 10,
+        cropType: 'wheat',
+        growthStage: 'vegetative',
+        previousIrrigationPattern: 'Last irrigated 3 days ago via flood irrigation',
+      };
+      const response = await getVoiceAssistedIrrigationRecommendation(mockInput);
+      
+      const newAudio = new Audio(response.recommendation);
+      newAudio.onplay = () => setIsPlaying(true);
+      newAudio.onpause = () => setIsPlaying(false);
+      newAudio.onended = () => {
+        setIsPlaying(false);
+        setAudio(null);
+      };
+
+      setAudio(newAudio);
+      newAudio.play();
+
+    } catch (error) {
+      console.error('Voice assistant error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Voice Error',
+        description: 'Could not get voice recommendation.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const togglePlayback = () => {
+    if (audio) {
+      if (isPlaying) {
+        audio.pause();
+      } else {
+        audio.play();
+      }
+    }
+  };
+
+
+  return (
+    <Button
+      variant="secondary"
+      size="icon"
+      onClick={audio ? togglePlayback : handleVoiceCommand}
+      className="fixed bottom-4 right-20 h-14 w-14 rounded-full shadow-lg bg-accent hover:bg-accent/90"
+    >
+      {isLoading ? (
+        <Loader2 className="h-7 w-7 animate-spin text-accent-foreground" />
+      ) : isPlaying ? (
+        <Pause className="h-7 w-7 text-accent-foreground" />
+      ) : audio ? (
+        <Play className="h-7 w-7 text-accent-foreground" />
+      ) : (
+        <Mic className="h-7 w-7 text-accent-foreground" />
+      )}
+      <span className="sr-only">Voice Assistant</span>
+    </Button>
+  );
+}

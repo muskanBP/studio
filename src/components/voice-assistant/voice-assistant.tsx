@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, MouseEvent as ReactMouseEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Mic, Loader2, Play, Pause } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -17,7 +17,15 @@ export default function VoiceAssistant() {
   const { toast } = useToast();
   const recognitionRef = useRef<any>(null);
 
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
+    // Set initial position after component mounts on the client
+    setPosition({ x: window.innerWidth - 80, y: window.innerHeight - 180 });
+
     // Clean up audio on component unmount
     return () => {
       if (audio) {
@@ -27,10 +35,46 @@ export default function VoiceAssistant() {
         recognitionRef.current.stop();
       }
     };
-  }, [audio]);
+  }, [audio]); // Only re-run if audio object changes
 
-  const handleVoiceCommand = async () => {
-    // Stop any currently playing audio
+  const handleMouseDown = (e: ReactMouseEvent<HTMLButtonElement>) => {
+    if (state !== 'idle') return;
+
+    setIsDragging(true);
+    dragStartRef.current = {
+      x: e.clientX - position.x,
+      y: e.clientY - position.y,
+    };
+  };
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (isDragging) {
+        setPosition({
+          x: e.clientX - dragStartRef.current.x,
+          y: e.clientY - dragStartRef.current.y,
+        });
+      }
+    };
+
+    const handleMouseUp = () => {
+      setIsDragging(false);
+    };
+
+    if (isDragging) {
+      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mouseup', handleMouseUp);
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [isDragging]);
+
+
+  const handleVoiceCommand = () => {
+    if (isDragging) return;
     if (audio) {
       audio.pause();
       setAudio(null);
@@ -48,7 +92,7 @@ export default function VoiceAssistant() {
     }
     
     recognitionRef.current = new SpeechRecognition();
-    recognitionRef.current.lang = 'ur-PK'; // Set to Urdu, can also support en-US
+    recognitionRef.current.lang = 'ur-PK'; 
     recognitionRef.current.interimResults = false;
 
     recognitionRef.current.onstart = () => {
@@ -90,7 +134,7 @@ export default function VoiceAssistant() {
     };
     
     recognitionRef.current.onend = () => {
-       if (state === 'listening') { // If it ends without a result
+       if (state === 'listening') {
         setState('idle');
       }
     };
@@ -159,14 +203,25 @@ export default function VoiceAssistant() {
   };
 
   const { icon, disabled, color } = getButtonState();
+  const clickAction = isDragging ? undefined : (state === 'speaking' ? togglePlayback : handleVoiceCommand);
+
 
   return (
     <Button
+      ref={buttonRef}
       variant="secondary"
       size="icon"
-      onClick={state === 'speaking' ? togglePlayback : handleVoiceCommand}
+      onMouseDown={handleMouseDown}
+      onClick={clickAction}
       disabled={disabled}
-      className={cn("fixed bottom-28 right-5 h-16 w-16 rounded-full shadow-lg text-white", color)}
+      style={{ 
+        position: 'fixed', 
+        left: position.x, 
+        top: position.y,
+        cursor: state === 'idle' ? (isDragging ? 'grabbing' : 'grab') : 'default',
+        touchAction: 'none'
+      }}
+      className={cn("h-16 w-16 rounded-full shadow-lg text-white z-50", color)}
     >
       {icon}
       <span className="sr-only">Voice Assistant</span>

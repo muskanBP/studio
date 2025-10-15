@@ -1,0 +1,407 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the Smart Irrigation Advisor app.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user."
+        },
+        "name": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "languagePreference": {
+          "type": "string",
+          "description": "Preferred language of the user (e.g., Urdu, English)."
+        }
+      },
+      "required": [
+        "id",
+        "email"
+      ]
+    },
+    "Crop": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Crop",
+      "type": "object",
+      "description": "Represents a crop planted by the user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Crop entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Crop)"
+        },
+        "cropType": {
+          "type": "string",
+          "description": "Type of crop (e.g., wheat, sugarcane)."
+        },
+        "plantingDate": {
+          "type": "string",
+          "description": "Date when the crop was planted.",
+          "format": "date-time"
+        },
+        "growthStage": {
+          "type": "string",
+          "description": "Current growth stage of the crop."
+        },
+        "fieldSize": {
+          "type": "number",
+          "description": "Size of the field where the crop is planted (in acres)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "cropType"
+      ]
+    },
+    "SoilMoistureData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SoilMoistureData",
+      "type": "object",
+      "description": "Represents soil moisture data for a specific crop.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SoilMoistureData entity."
+        },
+        "cropId": {
+          "type": "string",
+          "description": "Reference to Crop. (Relationship: Crop 1:N SoilMoistureData)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the soil moisture data was recorded.",
+          "format": "date-time"
+        },
+        "moisturePercentage": {
+          "type": "number",
+          "description": "Soil moisture percentage."
+        }
+      },
+      "required": [
+        "id",
+        "cropId",
+        "timestamp",
+        "moisturePercentage"
+      ]
+    },
+    "WeatherForecast": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "WeatherForecast",
+      "type": "object",
+      "description": "Represents weather forecast data for a specific location.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the WeatherForecast entity."
+        },
+        "cropId": {
+          "type": "string",
+          "description": "Reference to Crop. (Relationship: Crop 1:N WeatherForecast)"
+        },
+        "forecastDate": {
+          "type": "string",
+          "description": "Date for which the weather is forecasted.",
+          "format": "date-time"
+        },
+        "temperature": {
+          "type": "number",
+          "description": "Temperature in Celsius."
+        },
+        "rainProbability": {
+          "type": "number",
+          "description": "Probability of rain (0 to 1)."
+        }
+      },
+      "required": [
+        "id",
+        "cropId",
+        "forecastDate",
+        "temperature",
+        "rainProbability"
+      ]
+    },
+    "IrrigationRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IrrigationRecommendation",
+      "type": "object",
+      "description": "Represents an AI-based irrigation recommendation.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IrrigationRecommendation entity."
+        },
+        "cropId": {
+          "type": "string",
+          "description": "Reference to Crop. (Relationship: Crop 1:N IrrigationRecommendation)"
+        },
+        "recommendationDate": {
+          "type": "string",
+          "description": "Date when the recommendation was generated.",
+          "format": "date-time"
+        },
+        "irrigate": {
+          "type": "boolean",
+          "description": "Indicates whether irrigation is recommended (true) or not (false)."
+        },
+        "waterAmount": {
+          "type": "number",
+          "description": "Recommended amount of water to use (in liters or hours)."
+        }
+      },
+      "required": [
+        "id",
+        "cropId",
+        "recommendationDate",
+        "irrigate"
+      ]
+    },
+    "IrrigationHistory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IrrigationHistory",
+      "type": "object",
+      "description": "Represents a record of past irrigation events.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the IrrigationHistory entity."
+        },
+        "cropId": {
+          "type": "string",
+          "description": "Reference to Crop. (Relationship: Crop 1:N IrrigationHistory)"
+        },
+        "irrigationDate": {
+          "type": "string",
+          "description": "Date when the irrigation event occurred.",
+          "format": "date-time"
+        },
+        "waterUsed": {
+          "type": "number",
+          "description": "Amount of water used during the irrigation event."
+        }
+      },
+      "required": [
+        "id",
+        "cropId",
+        "irrigationDate",
+        "waterUsed"
+      ]
+    },
+    "ChatMessage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ChatMessage",
+      "type": "object",
+      "description": "Represents a chat message in the chatbot assistant.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ChatMessage entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N ChatMessage)"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp when the message was sent.",
+          "format": "date-time"
+        },
+        "messageText": {
+          "type": "string",
+          "description": "Text content of the message."
+        },
+        "isUserMessage": {
+          "type": "boolean",
+          "description": "Indicates whether the message was sent by the user (true) or the chatbot (false)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "timestamp",
+        "messageText",
+        "isUserMessage"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Uses path-based ownership for data privacy.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}",
+        "definition": {
+          "entityName": "Crop",
+          "schema": {
+            "$ref": "#/backend/entities/Crop"
+          },
+          "description": "Stores crop information for a specific user. Includes denormalized 'userId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "cropId",
+              "description": "The unique identifier of the crop."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}/soil_moisture_data/{soilMoistureDataId}",
+        "definition": {
+          "entityName": "SoilMoistureData",
+          "schema": {
+            "$ref": "#/backend/entities/SoilMoistureData"
+          },
+          "description": "Stores soil moisture data for a specific crop. Access controlled by user and crop ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "cropId",
+              "description": "The unique identifier of the crop."
+            },
+            {
+              "name": "soilMoistureDataId",
+              "description": "The unique identifier of the soil moisture data entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}/weather_forecasts/{weatherForecastId}",
+        "definition": {
+          "entityName": "WeatherForecast",
+          "schema": {
+            "$ref": "#/backend/entities/WeatherForecast"
+          },
+          "description": "Stores weather forecast data for a specific crop. Access controlled by user and crop ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "cropId",
+              "description": "The unique identifier of the crop."
+            },
+            {
+              "name": "weatherForecastId",
+              "description": "The unique identifier of the weather forecast entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}/irrigation_recommendations/{irrigationRecommendationId}",
+        "definition": {
+          "entityName": "IrrigationRecommendation",
+          "schema": {
+            "$ref": "#/backend/entities/IrrigationRecommendation"
+          },
+          "description": "Stores AI-based irrigation recommendations for a specific crop. Access controlled by user and crop ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "cropId",
+              "description": "The unique identifier of the crop."
+            },
+            {
+              "name": "irrigationRecommendationId",
+              "description": "The unique identifier of the irrigation recommendation entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/crops/{cropId}/irrigation_history/{irrigationHistoryId}",
+        "definition": {
+          "entityName": "IrrigationHistory",
+          "schema": {
+            "$ref": "#/backend/entities/IrrigationHistory"
+          },
+          "description": "Stores the irrigation history for a specific crop. Access controlled by user and crop ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "cropId",
+              "description": "The unique identifier of the crop."
+            },
+            {
+              "name": "irrigationHistoryId",
+              "description": "The unique identifier of the irrigation history entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/chat_messages/{chatMessageId}",
+        "definition": {
+          "entityName": "ChatMessage",
+          "schema": {
+            "$ref": "#/backend/entities/ChatMessage"
+          },
+          "description": "Stores chat messages for a specific user. Access controlled by user ownership.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "chatMessageId",
+              "description": "The unique identifier of the chat message."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure authorization independence, clarity, and scalability for the Smart Irrigation Advisor app. User-owned data is stored under the `/users/{userId}` path, enabling secure path-based rules. Crop data, soil moisture data, weather forecasts, irrigation recommendations, and irrigation history are stored as subcollections of the `/users/{userId}/crops/{cropId}` path. This maintains a clear ownership hierarchy and facilitates granular access control. Chat messages are stored under `/users/{userId}/chat_messages/{messageId}` for private user-specific chat logs.\n\n**Authorization Independence (Denormalization):** The `Crop` documents within the `/users/{userId}/crops` collection will contain a denormalized `userId` field. This eliminates the need for `get()` calls to parent documents to verify ownership, enabling atomic operations.\n\n**QAPs (Rules Are Not Filters):** The path-based ownership (`/users/{userId}/...`) inherently supports secure `list` operations. Rules can easily filter data based on `request.auth.uid` without needing to iterate through documents.\n\n**Structural Segregation:** Different types of data with differing security needs are segregated into their own collections or subcollections (e.g., user profiles in `/users/{userId}`, crop data in `/users/{userId}/crops/{cropId}`). This simplifies security rules by ensuring that each collection has a homogeneous security posture."
+  }
+}

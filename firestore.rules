@@ -1,0 +1,197 @@
+/**
+ * @file Firestore Security Rules for Smart Irrigation Advisor App
+ * @core_philosophy This ruleset enforces a strict user-ownership model for all data. Each user has full control over their profile, crop data, and related information.
+ * @data_structure All data is nested under /users/{userId}, creating a hierarchical structure that simplifies access control. Crops, soil moisture, weather data, recommendations, and irrigation history are subcollections of each user's data.
+ * @key_security_decisions
+ *   - Users can only access their own data.
+ *   - The 'list' operation is allowed only for the owner of the data.
+ *   - No public data access is allowed.
+ * @denormalization To avoid costly 'get()' calls, crop documents contain a denormalized 'userId' field, enabling ownership checks directly at the crop level.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secures user profile data, allowing only the authenticated user to read and write their own profile.
+     * @path /users/{userId}
+     * @allow (create) User with ID 'user123' can create their profile.
+     * @allow (get, update, delete) User with ID 'user123' can read, update, or delete their profile.
+     * @deny (create, get, update, delete) User with ID 'user456' cannot access user 'user123' profile.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures crop data, allowing only the owner of the crop to read and write crop-related information.
+     * @path /users/{userId}/crops/{cropId}
+     * @allow (create) User with ID 'user123' can create a crop with userId: 'user123'.
+     * @allow (get, update, delete) User with ID 'user123' can read, update, or delete their crop data.
+     * @deny (create, get, update, delete) User with ID 'user456' cannot access crop data owned by 'user123'.
+     * @principle Enforces document ownership for all operations, validating userId on create and enforcing immutability.
+     */
+    match /users/{userId}/crops/{cropId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures soil moisture data, allowing only the owner of the crop to read and write soil moisture information.
+     * @path /users/{userId}/crops/{cropId}/soil_moisture_data/{soilMoistureDataId}
+     * @allow (create) User with ID 'user123' can create soil moisture data for their crop.
+     * @allow (get, update, delete) User with ID 'user123' can read, update, or delete soil moisture data for their crop.
+     * @deny (create, get, update, delete) User with ID 'user456' cannot access soil moisture data owned by 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/crops/{cropId}/soil_moisture_data/{soilMoistureDataId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures weather forecast data, allowing only the owner of the crop to read weather forecast information.
+     * @path /users/{userId}/crops/{cropId}/weather_forecasts/{weatherForecastId}
+     * @allow (create) User with ID 'user123' can create weather forecast data for their crop.
+     * @allow (get, update, delete) User with ID 'user123' can read, update, or delete weather forecast data for their crop.
+     * @deny (create, get, update, delete) User with ID 'user456' cannot access weather forecast data owned by 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/crops/{cropId}/weather_forecasts/{weatherForecastId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures irrigation recommendation data, allowing only the owner of the crop to read AI-based irrigation recommendations.
+     * @path /users/{userId}/crops/{cropId}/irrigation_recommendations/{irrigationRecommendationId}
+     * @allow (create) User with ID 'user123' can create irrigation recommendations for their crop.
+     * @allow (get, update, delete) User with ID 'user123' can read, update, or delete irrigation recommendations for their crop.
+     * @deny (create, get, update, delete) User with ID 'user456' cannot access irrigation recommendations owned by 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/crops/{cropId}/irrigation_recommendations/{irrigationRecommendationId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures irrigation history data, allowing only the owner of the crop to read and write irrigation history records.
+     * @path /users/{userId}/crops/{cropId}/irrigation_history/{irrigationHistoryId}
+     * @allow (create) User with ID 'user123' can create irrigation history records for their crop.
+     * @allow (get, update, delete) User with ID 'user123' can read, update, or delete irrigation history records for their crop.
+     * @deny (create, get, update, delete) User with ID 'user456' cannot access irrigation history data owned by 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/crops/{cropId}/irrigation_history/{irrigationHistoryId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secures chat messages, allowing only the owner to read and write their messages.
+     * @path /users/{userId}/chat_messages/{chatMessageId}
+     * @allow (create) User with ID 'user123' can create a chat message.
+     * @allow (get, update, delete) User with ID 'user123' can read, update, or delete their own chat messages.
+     * @deny (create, get, update, delete) User with ID 'user456' cannot access chat messages owned by 'user123'.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/chat_messages/{chatMessageId} {
+       function isSignedIn() {
+        return request.auth != null;
+      }
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
